@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Data Structures Visualizer</title>
+<meta name="claude:search" content="An interactive learning tool that animates data structures: stack, queue, Tower of Hanoi, singly and circular linked lists, sparse matrix, binary tree traversals, BST and AVL tree rotations. Pick a structure in the sidebar, use the controls to insert or delete, and watch each step with complexity notes. Dark and light themes. Similar to VisuAlgo or the USFCA data structure visualizations.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5fa;--pn:#fff;--p2:#e8ebf5;--ink:#1b1f33;--mu:#5d6684;--ac:#5468ff;--ok:#16a34a;--bad:#dc2626;--wn:#eab308;--ln:#c3c9de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1017;--pn:#161a25;--p2:#1f2433;--ink:#e8ebf7;--mu:#98a0bd;--ac:#7c8cff;--ln:#394058}}
+:root[data-theme=dark]{--bg:#0d1017;--pn:#161a25;--p2:#1f2433;--ink:#e8ebf7;--mu:#98a0bd;--ac:#7c8cff;--ln:#394058}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;display:flex;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+nav{width:178px;flex:none;background:var(--pn);padding:12px 8px;overflow:auto;display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--ln)}
+nav h2{font-size:13px;margin:2px 8px 8px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.nv{text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;cursor:pointer;color:var(--mu)}
+.nv.on{background:var(--ac);color:#fff}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:14px;overflow:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}
+#ctl,#info{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#info{font-size:13px;color:var(--mu)}#info b{color:var(--ink)}#info code{background:var(--p2);padding:1px 6px;border-radius:5px;color:var(--ink)}
+input,select{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;width:92px}
+input[type=range]{width:120px;padding:0}select{width:auto}
+.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.b.g,#th{background:var(--p2);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;cursor:pointer}
+#view{flex:1;min-height:320px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:30px 14px;overflow:auto;display:flex}
+#view>*{margin:auto}
+#out{min-height:24px;font-weight:600}
+.bk{display:grid;place-items:center;border-radius:8px;background:var(--ac);color:#fff;font-weight:700;flex:none}
+.ok{background:var(--ok)!important;color:#fff!important}.bad{background:var(--bad)!important;color:#fff!important}.wn{background:var(--wn)!important;color:#111!important}
+.stk{position:relative;display:flex;flex-direction:column-reverse;gap:4px;width:170px;height:360px;border:3px solid var(--ln);border-top:0;padding:6px;border-radius:0 0 10px 10px}
+.stk .bk{position:relative;width:100%;height:36px}
+.stk .bk::after{content:attr(data-t);position:absolute;left:calc(100% + 14px);color:var(--mu);font-size:12px;white-space:nowrap}
+.stk .in{animation:drop .45s}.stk .out{animation:up .45s forwards}
+.q{display:flex;gap:6px;border-block:3px solid var(--ln);padding:8px 6px;min-height:52px;width:560px;max-width:100%;margin:46px auto!important}
+.q .bk{position:relative;width:56px;height:52px}
+.q .bk::before,.q .bk::after{position:absolute;font-size:11px;color:var(--mu);font-weight:600}
+.q .bk::before{content:attr(data-f);top:-36px}.q .bk::after{content:attr(data-r);bottom:-36px}
+.q .in{animation:inr .45s}.q .out{animation:outl .45s forwards}
+.ll{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:22px}
+.nd{position:relative;min-width:52px;height:52px;display:grid;place-items:center;border:2px solid var(--ac);border-radius:10px;background:var(--p2);font-weight:700}
+.nd[data-t]::before{content:attr(data-t);position:absolute;top:-20px;font-size:11px;color:var(--mu)}
+.ar{color:var(--mu);font-size:20px}.ar.hot{color:var(--wn);animation:pl .6s 2}
+.nul{color:var(--mu);font-size:12px;border:1px dashed var(--ln);padding:4px 8px;border-radius:6px}
+.nd.nw{animation:pop .5s;border-color:var(--ok);background:var(--ok);color:#fff}
+.ll .out{animation:fade .45s forwards}
+.loop{display:none;margin-top:8px;border:2px dashed var(--wn);border-top:0;border-radius:0 0 14px 14px;text-align:center;color:var(--mu);font-size:12px;padding:6px}
+.hn{position:relative;height:270px;width:min(100%,640px)}
+.base{position:absolute;bottom:0;left:0;right:0;height:8px;background:var(--ln);border-radius:4px}
+.peg{position:absolute;bottom:8px;width:8px;height:215px;background:var(--ln);transform:translateX(-50%);border-radius:4px}
+.pl{position:absolute;bottom:-26px;transform:translateX(-50%);color:var(--mu);font-weight:700}
+.dk{position:absolute;height:20px;border-radius:6px;transform:translateX(-50%);transition:left var(--t,200ms),bottom var(--t,200ms)}
+.sp{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
+.cap{color:var(--mu);font-size:12px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.gd{display:grid;grid-template-columns:repeat(5,44px);gap:3px}
+.cl{height:44px;display:grid;place-items:center;background:var(--p2);color:var(--mu);border-radius:6px}
+.cl.nz{background:var(--ac);color:#fff;font-weight:700}
+.tp{border-collapse:collapse;min-width:200px}.tp td,.tp th{border:1px solid var(--ln);padding:5px 14px;text-align:center}.tp th,.hd{background:var(--p2);color:var(--mu)}
+.fl{animation:flash 1.2s}
+#ts{display:block;max-width:none}
+.tn{transition:transform .6s ease;animation:fi .4s}
+.tn circle{fill:var(--p2);stroke:var(--ac);stroke-width:2.5}
+.tn text{text-anchor:middle;dominant-baseline:central;font-weight:700;fill:var(--ink);font-size:14px}
+.tn.vis circle{fill:var(--ac);fill-opacity:.4}.tn.wn circle{fill:var(--wn)}.tn.wn text{fill:#111}
+.tn.ok circle{fill:var(--ok)}.tn.bad circle{fill:var(--bad)}.tn.ok text,.tn.bad text{fill:#fff}
+.tn text.b{font-size:11px;fill:var(--mu);font-weight:600}.tn text.b.x{fill:var(--bad)}
+.eg{stroke:var(--ln);stroke-width:2}.eg.hot{stroke:var(--wn);stroke-width:4}#eg{transition:opacity .2s}
+.sh{animation:sh .35s}
+@keyframes drop{from{transform:translateY(-260px);opacity:0}}
+@keyframes up{to{transform:translateY(-260px);opacity:0}}
+@keyframes inr{from{transform:translateX(180px);opacity:0}}
+@keyframes outl{to{transform:translateX(-180px);opacity:0}}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes fade{to{transform:scale(.2);opacity:0}}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pl{50%{transform:scale(1.6)}}
+@keyframes fi{from{opacity:0}}
+@keyframes flash{30%{background:var(--wn);color:#111}}
+@media(max-width:700px){body{flex-direction:column}nav{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--ln);padding:8px}nav h2{display:none}.nv{white-space:nowrap}}
+</style></head>
+<body>
+<nav id="nav"><h2>Structures</h2></nav>
+<main>
+<header><h1 id="ttl"></h1><button id="th" title="Toggle theme">◐ Theme</button></header>
+<section id="ctl"></section>
+<section id="view"></section>
+<div id="out"></div>
+<section id="info"></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let gen=0,busy=0,T=600,A,cur,nm,root,nid=0,N=3,P,CIRC=0;
+const say=t=>{$('#out').textContent=t},
+info=(t,a)=>{a=a||['','',''];$('#info').innerHTML=`<b>${t}</b> · Time <code>${a[0]}</code> · Space <code>${a[1]}</code><div>${a[2]}</div>`},
+z=ms=>{const g=gen;return new Promise((s,j)=>setTimeout(()=>g==gen?s():j(),ms))},
+shake=q=>{const e=$(q);e.classList.remove('sh');void e.offsetWidth;e.classList.add('sh')},
+val=()=>{const s=$('#v').value.trim();if(!s)return 1+Math.floor(Math.random()*99);const x=parseInt(s);if(isNaN(x)){say('Please enter a number.');return null}return x},
+num=i=>{const x=parseInt($('#'+i).value);return isNaN(x)?null:x},
+PH={v:'value (blank = random)',r:'row 0–4',c:'col 0–4'};
+const INF={
+Push:['O(1)','O(1)','Places a new element on top. Pushing onto a full stack is an overflow.'],
+Pop:['O(1)','O(1)','Removes the top element (LIFO). Popping an empty stack is an underflow.'],
+Peek:['O(1)','O(1)','Reads the top element without removing it.'],
+Enqueue:['O(1)','O(1)','Adds an element at the rear of the queue.'],
+Dequeue:['O(1)','O(1)','Removes the element at the front (FIFO).'],
+Front:['O(1)','O(1)','Reads the front element without removing it.'],
+Solve:['O(2ⁿ − 1)','O(n)','Move n−1 disks to the spare peg, move the largest disk to the target, then move the n−1 disks on top of it.'],
+'Insert Head':['O(1)','O(1)','The new node points to the old head, then HEAD is re-pointed to the new node.'],
+'Insert Tail':['O(n)','O(1)','Walk to the last node, then link it to the new node (O(1) if a tail pointer is kept).'],
+'Delete Head':['O(1)','O(1)','HEAD is moved to the second node and the old head is detached.'],
+'Delete Value':['O(n)','O(1)','Scan for the value, then re-route the previous node’s pointer around it.'],
+Traverse:['O(n)','O(1)','Follow next pointers from HEAD. In a circular list the walk never reaches NULL.'],
+'Add Element':['O(k)','O(k)','Only the k non-zero entries are stored as (row, column, value) triplets. Setting a value to 0 removes its triplet.'],
+'Add Node':['O(n)','O(1)','Inserts at the first free slot in level order, keeping the tree complete.'],
+Inorder:['O(n)','O(h)','Left → Root → Right. On a BST this visits values in sorted order.'],
+Preorder:['O(n)','O(h)','Root → Left → Right. Useful for copying a tree.'],
+Postorder:['O(n)','O(h)','Left → Right → Root. Children are processed before their parent.'],
+Insert:['O(h) avg O(log n), worst O(n)','O(1)','Smaller values go left, larger go right, until an empty spot is found.'],
+Search:['O(h) avg O(log n), worst O(n)','O(1)','Each comparison discards one whole subtree.'],
+Delete:['O(h) avg O(log n), worst O(n)','O(1)','Leaf: remove. One child: splice it in. Two children: copy the inorder successor, then remove that node.'],
+'AVL Tree Insert':['O(log n)','O(log n)','Insert like a BST, then fix the first node whose balance factor leaves −1…1 using LL, RR, LR or RL rotations.']};
+
+/* ---------- Stack & Queue ---------- */
+const rs=c=>{$('#s').innerHTML=A.map((v,i)=>{const t=i==A.length-1;return `<div class="bk ${t?c||'':''}" ${t?'data-t="← TOP"':''}>${v}</div>`}).join('')};
+const rq=(c,k)=>{$('#q').innerHTML=A.map((v,i)=>`<div class="bk ${i==k?c:''}" ${i==0?'data-f="FRONT"':''} ${i==A.length-1?'data-r="REAR"':''}>${v}</div>`).join('')};
+/* ---------- Linked lists ---------- */
+const rl=(o={})=>{const n=A.length,c=o.c||{};$('#l').innerHTML=n?A.map((v,i)=>`<div class="nd ${c[i]||''}" ${i?'':'data-t="HEAD"'}>${v}</div><span class="ar ${o.h===i?'hot':''}">→</span>`).join('')+(CIRC?'<span class="ar">↺</span>':'<div class="nul">NULL</div>'):'<i>empty list</i>';$('#lp').style.display=CIRC&&n?'block':'none'};
+const LL=circ=>({h:circ?'Circular list: the tail points back to the head.':'Singly linked list: each node points to the next; the tail points to NULL.',
+mount(){CIRC=circ;$('#view').innerHTML='<div><div class="ll" id="l"></div><div class="loop" id="lp">⮌ tail points back to head</div></div>';A=[3,7,12];rl()},
+ctl:[
+['Insert Head',async()=>{const v=val();if(v==null)return;A.unshift(v);rl({c:{0:'nw'},h:0});say(`New node ${v} points to the old head; HEAD now points to it.`);await z(1000);rl()}],
+['Insert Tail',async()=>{const v=val();if(v==null)return;for(let i=0;i<A.length;i++){rl({c:{[i]:'wn'}});await z(250)}A.push(v);rl({c:{[A.length-1]:'nw'},h:A.length-2});say(circ?`${v} added; its pointer loops back to the head.`:`${v} added; the old tail now points to it.`);await z(1000);rl()}],
+['Delete Head',async()=>{if(!A.length){say('List is empty (underflow).');return}rl({c:{0:'bad'}});say('HEAD moves to the next node; the old head is detached.');await z(700);rl({c:{0:'out'}});await z(450);A.shift();rl({h:-1});await z(500);rl()}],
+['Delete Value',async()=>{const v=val();if(v==null)return;for(let i=0;i<A.length;i++){rl({c:{[i]:'wn'}});say(`Checking node ${i+1}…`);await z(500);if(A[i]==v){rl({c:{[i]:'bad'}});say(`Found ${v}. Re-routing the previous pointer around it.`);await z(700);rl({c:{[i]:'out'}});await z(450);A.splice(i,1);rl({h:i-1});await z(900);rl();return}}rl();say(`${v} is not in the list.`)}],
+['Traverse',async()=>{if(!A.length){say('List is empty.');return}const L=circ?2:1;for(let l=0;l<L;l++)for(let i=0;i<A.length;i++){rl({c:{[i]:'wn'},h:i});say(circ?`Lap ${l+1} of 2 — node ${i+1}`:`Visiting node ${i+1}`);await z(500)}if(circ){rl({c:{0:'wn'}});say('Back at HEAD: the circle is complete.');await z(800)}rl()}],
+['Reset',0,1]]});
+/* ---------- Hanoi ---------- */
+const px=p=>(16.67+33.33*p)+'%';
+const hp=()=>P.forEach((pg,i)=>pg.forEach((d,l)=>{const e=$('#d'+d);e.style.left=px(i);e.style.bottom=(8+l*22)+'px'}));
+/* ---------- Sparse ---------- */
+const rsm=f=>{let g='';for(let r=0;r<5;r++)for(let c=0;c<5;c++){const k=r+','+c,v=A.get(k);g+=`<div class="cl ${v?'nz':''} ${f==k?'fl':''}">${v||0}</div>`}
+const e=[...A].sort((a,b)=>{const[x,y]=a[0].split(','),[p,q]=b[0].split(',');return x-p||y-q});
+$('#view').innerHTML=`<div class="sp"><div><div class="cap">5×5 matrix</div><div class="gd">${g}</div></div><div><div class="cap">Triplet form</div><table class="tp"><tr><th>Row<th>Col<th>Value</tr><tr class="hd"><td>5<td>5<td>${A.size}</tr>${e.map(([k,v])=>`<tr class="${f==k?'fl':''}"><td>${k.split(',').join('<td>')}<td>${v}</tr>`).join('')}</table></div></div>`};
+/* ---------- Trees ---------- */
+const mk=v=>({id:++nid,v,l:null,r:null}),Hh=n=>n?(n.h=1+Math.max(Hh(n.l),Hh(n.r))):0,hh=n=>n?n.h:0,bf=n=>{Hh(root);return hh(n.l)-hh(n.r)};
+const rotR=y=>{const x=y.l;y.l=x.r;x.r=y;return x},rotL=x=>{const y=x.r;x.r=y.l;y.l=x;return y};
+const btAdd=v=>{const n=mk(v);if(!root){root=n;return n}const q=[root];while(q.length){const x=q.shift();if(!x.l){x.l=n;break}if(!x.r){x.r=n;break}q.push(x.l,x.r)}return n};
+const bstPut=v=>{const n=mk(v);if(!root){root=n;return}let x=root;for(;;){if(v==x.v)return;const k=v<x.v?'l':'r';if(!x[k]){x[k]=n;return}x=x[k]}};
+function draw(o={}){Hh(root);const pos=new Map();let i=0,md=0;
+(function f(n,d){if(!n)return;f(n.l,d+1);pos.set(n.id,{x:i++*50+34,y:d*64+40,n});md=Math.max(md,d);f(n.r,d+1)})(root,0);
+const s=$('#ts');s.setAttribute('width',Math.max(i*50+20,280));s.setAttribute('height',(md+1)*64+34);
+if(!s.firstChild)s.innerHTML='<g id="eg"></g><g id="ng"></g>';
+let ln='',mv=0;
+pos.forEach(({x,y,n})=>[n.l,n.r].forEach(c=>{if(c){const q=pos.get(c.id);ln+=`<line class="eg ${o.e&&o.e[c.id]?'hot':''}" x1="${x}" y1="${y}" x2="${q.x}" y2="${q.y}"/>`}}));
+const ng=$('#ng');[...ng.children].forEach(g=>{if(!pos.has(+g.dataset.id))g.remove()});
+pos.forEach(({x,y,n})=>{let g=ng.querySelector(`[data-id="${n.id}"]`);const t=`translate(${x}px,${y}px)`;
+if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.id=n.id;g.innerHTML='<circle r="18"/><text></text><text class="b" y="-28"></text>';ng.appendChild(g)}
+else if(g._t&&g._t!==t)mv=1;
+g._t=t;g.style.transform=t;
+g.children[1].textContent=n.v;const b=hh(n.l)-hh(n.r),e=g.children[2];e.textContent=o.bf?'BF '+b:'';e.setAttribute('class',Math.abs(b)>1?'b x':'b');
+g.setAttribute('class','tn '+(o.c&&o.c[n.id]||''))});
+const eg=$('#eg');eg.innerHTML=ln;eg.style.opacity=0;setTimeout(()=>eg.style.opacity=1,mv?650:30)}
+async function walk(v){let n=root,p=null;const path=[],e={},c={};
+while(n){e[n.id]=1;c[n.id]='wn';draw({c,e});await z(T);c[n.id]='vis';path.push(n);
+if(v==n.v){say(`${v} = ${n.v} → match`);return{n,p,e,c}}
+say(`${v} ${v<n.v?'<':'>'} ${n.v} → go ${v<n.v?'left':'right'}`);p=n;n=v<n.v?n.l:n.r}
+return{n:null,p,e,c}}
+async function trav(k){if(!root){say('Tree is empty.');return}const o=[];
+const f=n=>{if(!n)return;k==1&&o.push(n);f(n.l);k==0&&o.push(n);f(n.r);k==2&&o.push(n)};f(root);
+const vis={},nmz=['Inorder','Preorder','Postorder'];
+for(let i=0;i<o.length;i++){draw({c:{...vis,[o[i].id]:'wn'}});say(nmz[k]+': ['+o.slice(0,i+1).map(x=>x.v).join(', ')+']');await z(T*.8);vis[o[i].id]='ok'}
+draw({c:vis})}
+const tm=seed=>{$('#view').innerHTML='<svg id="ts"></svg>';root=null;seed();draw()};
+const rst=['Reset',0,1];
+async function avlIns(v){let n=root,p=null;const path=[],e={};
+while(n){e[n.id]=1;draw({c:{[n.id]:'wn'},e,bf:1});say(`${v} ${v<n.v?'<':'>'} ${n.v} → go ${v<n.v?'left':'right'}`);await z(450);if(v==n.v){say(`${v} already exists.`);draw({bf:1});return}path.push(n);p=n;n=v<n.v?n.l:n.r}
+const nn=mk(v);if(!p)root=nn;else if(v<p.v)p.l=nn;else p.r=nn;
+draw({c:{[nn.id]:'ok'},bf:1});say(`Inserted ${v}. Checking balance factors upward…`);await z(900);
+for(let i=path.length-1;i>=0;i--){const x=path[i],b=bf(x);if(Math.abs(b)<2)continue;
+draw({c:{[x.id]:'bad'},bf:1});const par=path[i-1],put=r=>{if(!par)root=r;else if(par.l===x)par.l=r;else par.r=r};
+let t;await z(900);
+if(b>1){if(bf(x.l)<0){t='Left-Right';say(`Node ${x.v} has BF ${b}: ${t} case. Step 1: rotate ${x.l.v} left.`);await z(1200);x.l=rotL(x.l);draw({c:{[x.id]:'bad'},bf:1});await z(1400)}else t='Left-Left';
+say(`${t} case: rotate ${x.v} right.`);await z(900);put(rotR(x))}
+else{if(bf(x.r)>0){t='Right-Left';say(`Node ${x.v} has BF ${b}: ${t} case. Step 1: rotate ${x.r.v} right.`);await z(1200);x.r=rotR(x.r);draw({c:{[x.id]:'bad'},bf:1});await z(1400)}else t='Right-Right';
+say(`${t} case: rotate ${x.v} left.`);await z(900);put(rotL(x))}
+draw({bf:1});await z(700);say(`Rebalanced with a ${t} rotation. All balance factors are within −1…1.`);return}
+draw({bf:1});say(`Inserted ${v}; tree stays balanced, no rotation needed.`)}
+
+/* ---------- Registry ---------- */
+const D={
+'Stack':{h:'Push up to 8 items. Try popping an empty stack to see underflow.',mount(){A=[8,3,5];$('#view').innerHTML='<div class="stk" id="s"></div>';rs()},
+ctl:[['Push',async()=>{const v=val();if(v==null)return;if(A.length>=8){shake('#s');say('Overflow! The stack is full (capacity 8).');return}A.push(v);rs('in');say(`Pushed ${v} onto the top.`);await z(500);rs()}],
+['Pop',async()=>{if(!A.length){shake('#s');say('Underflow! The stack is empty.');return}rs('out');await z(450);say(`Popped ${A.pop()} from the top.`);rs()}],
+['Peek',async()=>{if(!A.length){say('Stack is empty.');return}rs('ok');say(`Top element is ${A[A.length-1]} (not removed).`);await z(1000);rs()}],rst]},
+'Queue':{h:'Enqueue adds at the rear, dequeue removes from the front (capacity 8).',mount(){A=[4,9,2];$('#view').innerHTML='<div class="q" id="q"></div>';rq()},
+ctl:[['Enqueue',async()=>{const v=val();if(v==null)return;if(A.length>=8){shake('#q');say('Overflow! The queue is full (capacity 8).');return}A.push(v);rq('in',A.length-1);say(`Enqueued ${v} at the rear.`);await z(500);rq()}],
+['Dequeue',async()=>{if(!A.length){shake('#q');say('Underflow! The queue is empty.');return}rq('out',0);await z(450);say(`Dequeued ${A.shift()} from the front.`);rq()}],
+['Front',async()=>{if(!A.length){say('Queue is empty.');return}rq('ok',0);say(`Front element is ${A[0]} (not removed).`);await z(1000);rq()}],rst]},
+'Tower of Hanoi':{inp:[],h:'Choose the number of disks and speed, then press Solve.',mount(){P=[[],[],[]];let h='<div class="hn"><div class="base"></div>';
+for(let i=0;i<3;i++)h+=`<div class="peg" style="left:${px(i)}"></div><div class="pl" style="left:${px(i)}">${'ABC'[i]}</div>`;
+for(let d=N;d>0;d--){P[0].push(d);h+=`<div class="dk" id="d${d}" style="width:${(d+1)/(N+1)*27}%;background:hsl(${d*58+190},70%,55%)"></div>`}
+$('#view').innerHTML=h+'</div>';hp();
+$('#x').innerHTML='<label>Disks <select id="nn"><option>3<option>4<option>5</select></label> <label>Speed <input type="range" id="sp" min="0" max="900" value="450"></label>';
+$('#nn').value=N;$('#nn').onchange=()=>{N=+$('#nn').value;openDS(nm)}},
+ctl:[['Solve',async()=>{if(P[0].length!=N){say('Press Reset first.');return}const m=[];(function h(n,a,b,c){if(!n)return;h(n-1,a,c,b);m.push([a,b]);h(n-1,c,b,a)})(N,0,2,1);
+for(let k=0;k<m.length;k++){T=1200-$('#sp').value;$('#view').style.setProperty('--t',T/3+'ms');const[a,b]=m[k],d=P[a].pop(),e=$('#d'+d);
+e.style.bottom='238px';await z(T/3);e.style.left=px(b);await z(T/3);e.style.bottom=8+P[b].length*22+'px';P[b].push(d);say(`Move ${k+1} of ${m.length}: disk ${d} from ${'ABC'[a]} → ${'ABC'[b]}`);await z(T/3)}
+say(`Solved in ${m.length} moves (2^${N} − 1).`)}],rst]},
+'Singly Linked List':LL(0),
+'Circular Linked List':LL(1),
+'Sparse Matrix':{inp:['r','c','v'],h:'Enter a row, column and value. A value of 0 removes the entry.',mount(){A=new Map([['0,1',5],['2,3',8],['4,0',2]]);rsm()},
+ctl:[['Add Element',async()=>{const r=num('r'),c=num('c'),v=val();if(r==null||c==null||v==null||r<0||r>4||c<0||c>4){say('Enter a row and column between 0 and 4.');return}const k=r+','+c;
+if(v==0)A.delete(k);else A.set(k,v);rsm(k);say(`Dense storage: 25 cells. Triplet storage: ${(A.size+1)*3} numbers.`);await z(1300);rsm()}],rst]},
+'Binary Tree':{h:'Add nodes in level order, then run a traversal.',mount(){tm(()=>[1,2,3,4,5,6].forEach(btAdd))},
+ctl:[['Add Node',async()=>{const v=val();if(v==null)return;const n=btAdd(v);draw({c:{[n.id]:'ok'}});say(`Added ${v} at the next free slot in level order.`);await z(900);draw()}],
+['Inorder',()=>trav(0)],['Preorder',()=>trav(1)],['Postorder',()=>trav(2)],rst]},
+'Binary Search Tree':{h:'Insert, search or delete and watch the comparison path.',mount(){tm(()=>[50,30,70,20,40,60,80].forEach(bstPut))},
+ctl:[['Insert',async()=>{const v=val();if(v==null)return;const r=await walk(v);if(r.n){say(`${v} already exists.`);draw();return}const n=mk(v);if(!r.p)root=n;else if(v<r.p.v)r.p.l=n;else r.p.r=n;draw({c:{[n.id]:'ok'}});say(`Inserted ${v}.`);await z(900);draw()}],
+['Search',async()=>{const v=val();if(v==null)return;const r=await walk(v);if(r.n){draw({c:{...r.c,[r.n.id]:'ok'},e:r.e});say(`Found ${v}.`)}else{draw({c:{...r.c,...(r.p?{[r.p.id]:'bad'}:{})},e:r.e});say(`${v} not found: reached an empty spot.`)}await z(1200);draw()}],
+['Delete',async()=>{const v=val();if(v==null)return;const r=await walk(v);if(!r.n){say(`${v} not found.`);draw();return}const n=r.n;draw({c:{[n.id]:'bad'},e:r.e});await z(800);
+if(n.l&&n.r){let s=n.r,sp=n;while(s.l){sp=s;s=s.l}draw({c:{[n.id]:'bad',[s.id]:'wn'}});say(`Two children: replace with inorder successor ${s.v}.`);await z(1100);n.v=s.v;if(sp===n)sp.r=s.r;else sp.l=s.r}
+else{const c=n.l||n.r;if(!r.p)root=c;else if(r.p.l===n)r.p.l=c;else r.p.r=c}
+draw();say(`Deleted ${v}.`)}],rst]},
+'AVL Tree':{h:'Try inserting 10, 20, 30 (single rotation) or 30, 10, 20 (double rotation).',mount(){tm(()=>{})},
+ctl:[['Insert',async()=>{const v=val();if(v==null)return;await avlIns(v)}],rst]}};
+D['AVL Tree'].mount=()=>tm(()=>{});
+
+function openDS(k){gen++;busy=0;nm=k;cur=D[k];A=[];root=null;nid=0;T=600;
+document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.k==k));
+$('#ttl').textContent=k;
+$('#ctl').innerHTML=(cur.inp||['v']).map(i=>`<input id="${i}" type="number" placeholder="${PH[i]}">`).join('')+cur.ctl.map((c,i)=>`<button class="b ${c[2]?'g':''}" data-i="${i}">${c[0]}</button>`).join('')+'<span id="x"></span>';
+cur.mount();
+const base={'Stack':['LIFO','O(n)','Last In, First Out: push and pop only touch the top.'],'Queue':['FIFO','O(n)','First In, First Out: add at the rear, remove from the front.'],'Tower of Hanoi':['O(2ⁿ − 1)','O(n)','Only one disk moves at a time and a larger disk never sits on a smaller one.'],'Singly Linked List':['O(n) access','O(n)','Nodes hold a value and a pointer to the next node.'],'Circular Linked List':['O(n) access','O(n)','Like a singly linked list, but the last node links back to the first.'],'Sparse Matrix':['O(k)','O(k)','Stores only non-zero entries when most of the matrix is zero.'],'Binary Tree':['O(n)','O(n)','Each node has at most two children.'],'Binary Search Tree':['O(log n) avg','O(n)','Left subtree values < node < right subtree values.'],'AVL Tree':['O(log n)','O(n)','A self-balancing BST: every node’s balance factor stays in −1…1.']};
+info(k,base[k]);say(cur.h||'')}
+$('#ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cur.ctl[b.dataset.i];if(c[2])return openDS(nm);if(busy)return;const g=gen,L=c[0];busy=1;info(L,INF[nm+' '+L]||INF[L]);
+Promise.resolve(c[1]()).catch(x=>x&&console.error(x)).finally(()=>{if(g==gen)busy=0})};
+$('#nav').insertAdjacentHTML('beforeend',Object.keys(D).map(k=>`<button class="nv" data-k="${k}">${k}</button>`).join(''));
+$('#nav').onclick=e=>{const b=e.target.closest('.nv');if(b)openDS(b.dataset.k)};
+$('#th').onclick=()=>{const r=document.documentElement,d=matchMedia('(prefers-color-scheme: dark)').matches,cu=r.dataset.theme||(d?'dark':'light');r.dataset.theme=cu=='dark'?'light':'dark'};
+openDS('Stack');
+</script>
+</body></html>
